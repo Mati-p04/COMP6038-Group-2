@@ -850,7 +850,7 @@ MonoBehaviour:
   distance: 2
   heightBelowEyes: 2
   followSpeed: 2
-  sideOffset: 1.4
+  sideOffset: 0.8
 --- !u!114 &334900038
 MonoBehaviour:
   m_ObjectHideFlags: 0
