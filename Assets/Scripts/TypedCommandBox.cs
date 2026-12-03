@@ -30,5 +30,6 @@ public class TypedCommandBox : MonoBehaviour
         // Show the latest result under the box, and the speech status beside it.
         if (CommandPipeline.Instance != null)
             GUI.Label(new Rect(10, y + 38, 1200, 30), CommandPipeline.Instance.LastFeedback);
+        GUI.Label(new Rect(600, y, 600, 30), VoiceInput.Status);
     }
 }

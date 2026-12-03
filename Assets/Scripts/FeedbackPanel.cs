@@ -37,7 +37,7 @@ public class FeedbackPanel : MonoBehaviour
 
         // Show the speech status and the latest pipeline feedback.
         string feedback = CommandPipeline.Instance != null ? CommandPipeline.Instance.LastFeedback : "";
-        string now = feedback;
+        string now = VoiceInput.Status + "\n" + feedback;
         if (now != last) { text.text = now; last = now; }
     }
 }
