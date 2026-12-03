@@ -848,8 +848,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackPanel
   text: {fileID: 200516530}
   distance: 2
-  heightBelowEyes: 0.7
+  heightBelowEyes: 2
   followSpeed: 2
+  sideOffset: 1.4
 --- !u!114 &334900038
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1050,7 +1051,7 @@ MonoBehaviour:
   dropOldBuffer: 0
   useVad: 1
   tokensTimestamps: 0
-  audioCtx: 0
+  audioCtx: 512
 --- !u!4 &494229031
 Transform:
   m_ObjectHideFlags: 0
