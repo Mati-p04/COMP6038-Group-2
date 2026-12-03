@@ -35,6 +35,8 @@ public class DesktopController : MonoBehaviour
             Cursor.visible = true;
         }
 
+        if (TypedCommandBox.IsTyping) return; // do not move the camera while typing a command
+
         // Look: hold the right mouse button and move the mouse.
         if (mouse.rightButton.isPressed)
         {
