@@ -28,7 +28,7 @@ public sealed class CountryOutlierHighlighter : MonoBehaviour
 
     public IReadOnlyList<string> LastOutlierNames { get { return lastOutlierNames; } }
 
-    // ADDED by [YOUR NAME]: expose the quartiles and fences so FR6 can be checked against a spreadsheet.
+    // expose the quartiles and fences so FR6 can be checked against a spreadsheet.
     public float LastQ1 { get; private set; }
     public float LastQ3 { get; private set; }
     public float LastLowerFence { get; private set; }
