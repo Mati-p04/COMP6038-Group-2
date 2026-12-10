@@ -7,8 +7,8 @@ public class VisualisationController : MonoBehaviour
 {
     public static VisualisationController Instance; // reached from CommandPipeline, ActionTester
 
-    ColumnData[] columns;                    // every column in the scene, including hidden ones
-    CountryOutlierHighlighter highlighter;   // team component that finds and colours outliers
+    ColumnData[] columns;                    // every column in the scene including hidden ones
+    CountryOutlierHighlighter highlighter;   // finds and colours outliers
 
     public string currentVariable = "lifeExpectancy"; // which variable the height currently shows
     [SerializeField] float minHeight = 0.2f;          // shortest column
@@ -18,20 +18,20 @@ public class VisualisationController : MonoBehaviour
     void Awake()
     {
         Instance = this;
-        // Use the highlighter on this object, or add one if it is missing.
+        // use the highlighter on this object or add one if it is missing
         highlighter = GetComponent<CountryOutlierHighlighter>();
         if (highlighter == null) highlighter = gameObject.AddComponent<CountryOutlierHighlighter>();
     }
 
-    // Finds all columns once (including inactive ones, so reset can bring them back).
+    // inds all columns once including inactive ones so reset can bring them back
     void EnsureColumns()
     {
         if (columns == null || columns.Length == 0)
             columns = FindObjectsByType<ColumnData>(FindObjectsInactive.Include, FindObjectsSortMode.None);
     }
 
-    // The single entry point. Every action goes through here and returns a
-    // message describing what happened (shown in the feedback panel).
+    // every action goes through here and returns a
+    // message describing what happened which is shown in the feedback panel
     public string Execute(ActionCommand cmd)
     {
         EnsureColumns();
@@ -48,26 +48,26 @@ public class VisualisationController : MonoBehaviour
         }
     }
 
-    // ---------- Filter (FR3) ----------
+    // the filter (FR3)
     string Filter(ActionCommand cmd)
     {
         if (cmd.column != "continent" && !IsNumeric(cmd.column))
             return "Unknown column: " + cmd.column;
 
-        ClearHighlights(); // a highlight for the old view would be wrong now
+        ClearHighlights();
 
         int shown = 0;
         foreach (var c in columns)
         {
             bool match = Matches(c.country, cmd);
-            c.gameObject.SetActive(match); // hide or show; nothing is destroyed
+            c.gameObject.SetActive(match);
             if (match) shown++;
         }
         if (InspectPanel.Instance != null) InspectPanel.Instance.Hide();
         return $"Filter: {cmd.column} {cmd.op} {cmd.value} ({shown} countries shown)";
     }
 
-    // ---------- Reset (FR7) ----------
+    // reset FR7
     string ResetAll()
     {
         ClearHighlights();
@@ -77,10 +77,10 @@ public class VisualisationController : MonoBehaviour
         return "View reset";
     }
 
-    // ---------- Remap height (FR4) ----------
+    // remap height FR4
     string Remap(ActionCommand cmd)
     {
-        string variable = Aliases.ToVariable(cmd.variable); // "income" -> "gdpPerCapita"
+        string variable = Aliases.ToVariable(cmd.variable);
         if (variable == null) return "Unknown variable: " + cmd.variable;
 
         ClearHighlights();
@@ -88,42 +88,43 @@ public class VisualisationController : MonoBehaviour
         return "Height now shows: " + variable + (variable == "lifeExpectancy" ? "" : " (log scale)");
     }
 
-    // The value used for height. GDP and population are very skewed, so they use
-    // a log10 scale; otherwise a few huge countries would flatten all the others.
+    // the value used for height 
+    // GDP and population are very skewed so they use
+    // a log10 scale otherwise a few larger countries would flatten all the others
     static float HeightValue(Country c, string variable)
     {
         float v = GetValue(c, variable);
         return variable == "lifeExpectancy" ? v : Mathf.Log10(Mathf.Max(1f, v));
     }
 
-    // Sets every column's target height for the chosen variable.
+    // sets every columns target height for the chosen variable
     void SetHeights(string variable)
     {
         currentVariable = variable;
 
-        // The scale uses ALL countries, so hiding some with a filter does not change it.
+        // The scale uses all countries so hiding some with a filter does not change it
         float min = columns.Min(c => HeightValue(c.country, variable));
         float max = columns.Max(c => HeightValue(c.country, variable));
 
         foreach (var c in columns)
         {
             float t = Mathf.InverseLerp(min, max, HeightValue(c.country, variable)); // 0..1
-            c.targetHeight = Mathf.Lerp(minHeight, maxHeight, t);                    // Update() animates to it
+            c.targetHeight = Mathf.Lerp(minHeight, maxHeight, t);
         }
     }
 
-    // ---------- Outliers (FR6), using the team's CountryOutlierHighlighter ----------
+    // outliers FR6
     string HighlightOutliers(ActionCommand cmd)
     {
-        // Use the variable the user named, or whatever the height currently shows.
+        // Use the variable the user named, or whatever the height currently shows
         string variable = Aliases.ToVariable(cmd.variable) ?? currentVariable;
 
-        // Only the countries currently visible take part in the calculation.
+        // Only the countries currently visible take part in the calculation
         var visible = columns.Where(c => c.gameObject.activeInHierarchy).ToList();
         if (visible.Count < 4)
             return "Need at least four visible countries to find outliers";
 
-        // Give the highlighter one entry per visible country: name, RAW value, renderer.
+        // Give the highlighter one entry per visible country: name, raw value, renderer
         highlighter.SetBars(visible.Select(c => new CountryOutlierHighlighter.OutlierBar
         {
             countryName = c.country.name,
@@ -132,7 +133,7 @@ public class VisualisationController : MonoBehaviour
         }));
         List<string> names = highlighter.HighlightOutliers(); // applies the highlight colour
 
-        // Dim every other column so the highlighted ones stand out.
+        // Dim every other column so the highlighted ones stand out
         foreach (var c in columns)
         {
             c.isOutlier = names.Contains(c.country.name);
@@ -140,7 +141,7 @@ public class VisualisationController : MonoBehaviour
             ApplyColour(c);
         }
 
-        // Log the quartiles and fences: this is the evidence for checking FR6 in a spreadsheet.
+        // loggin the quartiles and fences
         Debug.Log($"Outliers ({variable}, {visible.Count} countries): " +
                   $"Q1={highlighter.LastQ1:F2}, Q3={highlighter.LastQ3:F2}, " +
                   $"fences {highlighter.LastLowerFence:F2} to {highlighter.LastUpperFence:F2}. " +
@@ -151,7 +152,7 @@ public class VisualisationController : MonoBehaviour
         return $"{names.Count} outliers in {variable}: " + string.Join(", ", names.Take(5));
     }
 
-    // Removes any outlier highlight and restores normal colours.
+    // removes any outlier highlight and restores normal colours
     void ClearHighlights()
     {
         highlighter.ResetHighlight();
@@ -163,7 +164,7 @@ public class VisualisationController : MonoBehaviour
         }
     }
 
-    // Sets a column's colour from its state: normal continent colour, or greyed out.
+    // sets a columns colour from its state either a normal continent colour or greyed out
     static void ApplyColour(ColumnData c)
     {
         var rend = c.GetComponent<Renderer>();
@@ -172,7 +173,7 @@ public class VisualisationController : MonoBehaviour
             : c.baseColour;
     }
 
-    // ---------- Inspect (FR5, by command) ----------
+    // inspect FR5
     string Inspect(ActionCommand cmd)
     {
         foreach (var c in columns)
@@ -188,13 +189,13 @@ public class VisualisationController : MonoBehaviour
         return "Country not found: " + cmd.country;
     }
 
-    // ---------- Helpers ----------
+    // helpers
 
-    // True if the name is one of the three numeric variables.
+    // true if the name is one of the three numeric variables
     static bool IsNumeric(string col) =>
         col == "lifeExpectancy" || col == "gdpPerCapita" || col == "population";
 
-    // Reads one numeric variable from a country.
+    // reads one numeric variable from a country
     static float GetValue(Country c, string col)
     {
         switch (col)
@@ -205,28 +206,27 @@ public class VisualisationController : MonoBehaviour
         }
     }
 
-    // Decides whether a country passes the filter in the command.
+    // decides whether a country passes the filter in the command
     static bool Matches(Country c, ActionCommand cmd)
     {
-        // Continent filter: case-insensitive name match.
+        // continent filter
         if (cmd.column == "continent")
             return string.Equals(c.continent, cmd.value, System.StringComparison.OrdinalIgnoreCase);
 
-        // Numeric filter: convert the text value to a number (invariant culture = "." decimals).
+        // numeric filter which convert the text value to a number
         if (!float.TryParse(cmd.value, NumberStyles.Float, CultureInfo.InvariantCulture, out float target))
-            return true; // unreadable number: do not hide anything
+            return true;
 
         float v = GetValue(c, cmd.column);
         switch (cmd.op)
         {
             case "gt": return v > target;
             case "lt": return v < target;
-            default:   return Mathf.Approximately(v, target); // "eq"
+            default:   return Mathf.Approximately(v, target);
         }
     }
 
-    // ---------- Height animation ----------
-    // Every frame, move each column a little closer to its target height.
+    // every frame move each column slightly closer to its height
     void Update()
     {
         if (columns == null) return;
@@ -234,10 +234,10 @@ public class VisualisationController : MonoBehaviour
         foreach (var c in columns)
         {
             Transform t = c.transform;
-            // Lerp gives a smooth, decelerating movement; Time.deltaTime makes it frame-rate independent.
+            // lerp gives a smooth decelerating movement and Time.deltaTime makes it not dependant on framerate
             float h = Mathf.Lerp(t.localScale.y, c.targetHeight, Time.deltaTime * animationSpeed);
             t.localScale = new Vector3(t.localScale.x, h, t.localScale.z);
-            // Keep the base on the floor: a cube's pivot is its centre, so lift by half the height.
+            // keeps the base on the floor
             t.localPosition = new Vector3(t.localPosition.x, h / 2f, t.localPosition.z);
         }
     }

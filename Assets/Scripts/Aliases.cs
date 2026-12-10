@@ -1,23 +1,23 @@
 public static class Aliases
 {
-    // Returns the real variable name, or null if the input is not recognised.
+    // returns the real variable name or null if the input isnt recognised
     public static string ToVariable(string input)
     {
         if (string.IsNullOrWhiteSpace(input)) return null;
 
-        // Normalise: lower case, no spaces or underscores, so "Life Expectancy" == "life_expectancy".
+        // Normalises to lower case and no spaces or underscores
         string s = input.Trim().ToLowerInvariant().Replace(" ", "").Replace("_", "");
 
         switch (s)
         {
-            // Life expectancy
+            // life expectancy
             case "lifeexpectancy":
             case "lifeexp":
             case "lifespan":
             case "age":
                 return "lifeExpectancy";
 
-            // GDP per capita ("income" is the main alias in the design report)
+            // GDP per capita
             case "gdppercapita":
             case "gdp":
             case "income":
@@ -25,7 +25,7 @@ public static class Aliases
             case "money":
                 return "gdpPerCapita";
 
-            // Population
+            // population
             case "population":
             case "people":
             case "size":

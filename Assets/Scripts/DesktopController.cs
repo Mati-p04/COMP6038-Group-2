@@ -11,7 +11,7 @@ public class DesktopController : MonoBehaviour
 
     void Start()
     {
-        // Begin from whatever rotation the camera was placed with in the scene.
+        // begin from whatever rotation the camera was placed with in the scene
         Vector3 e = transform.eulerAngles;
         yaw = e.y;
         pitch = e.x;
@@ -21,9 +21,9 @@ public class DesktopController : MonoBehaviour
     {
         Keyboard kb = Keyboard.current;
         Mouse mouse = Mouse.current;
-        if (kb == null || mouse == null) return; // no keyboard or mouse (e.g. on the headset)
+        if (kb == null || mouse == null) return; // no keyboard or mouse meaning your using the headset instead
 
-        // Hide and lock the cursor while looking around; show it again on release.
+        // hide and lock the cursor while looking around and show it again on release
         if (mouse.rightButton.wasPressedThisFrame)
         {
             Cursor.lockState = CursorLockMode.Locked;
@@ -37,7 +37,7 @@ public class DesktopController : MonoBehaviour
 
         if (TypedCommandBox.IsTyping) return; // do not move the camera while typing a command
 
-        // Look: hold the right mouse button and move the mouse.
+        // hold the right mouse button and move the mouse
         if (mouse.rightButton.isPressed)
         {
             Vector2 delta = mouse.delta.ReadValue();
@@ -47,12 +47,12 @@ public class DesktopController : MonoBehaviour
             transform.rotation = Quaternion.Euler(pitch, yaw, 0f);
         }
 
-        // Move: WASD horizontally, Q down, E up.
+        // Move with WASD horizontally, Q down, E up
         float x = (kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0);
         float z = (kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0);
         float y = (kb.eKey.isPressed ? 1 : 0) - (kb.qKey.isPressed ? 1 : 0);
 
         Vector3 move = transform.right * x + transform.forward * z + Vector3.up * y;
-        transform.position += move * moveSpeed * Time.deltaTime; // deltaTime = same speed at any frame rate
+        transform.position += move * moveSpeed * Time.deltaTime;
     }
 }

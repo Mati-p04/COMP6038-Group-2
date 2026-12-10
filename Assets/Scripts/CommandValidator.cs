@@ -4,14 +4,14 @@ using System.Linq;
 
 public static class CommandValidator
 {
-    // The only actions the system will ever run.
+    // the only actions the system will return
     static readonly string[] Actions =
         { "filter", "remap_height", "highlight_outliers", "reset", "inspect", "clarify", "unsupported" };
     static readonly string[] Continents = { "Africa", "Americas", "Asia", "Europe", "Oceania" };
 
-    // Returns true if the command is safe to run. Also tidies it in place
-    // (aliases become real names, country names get their exact spelling).
-    // On failure, error explains why.
+    // returns true if the command is safe to run
+    // aliases become real names, country names get their exact spelling
+    // on failure the error explains why
     public static bool Validate(ActionCommand cmd, IEnumerable<string> countryNames, out string error)
     {
         error = null;
@@ -21,7 +21,7 @@ public static class CommandValidator
         switch (cmd.action)
         {
             case "filter":
-                // Continent filter: the value must be a real continent.
+                // continent filter ensuring the value must be a real continent
                 if (cmd.column == "continent")
                 {
                     string cont = Continents.FirstOrDefault(c =>
@@ -31,7 +31,7 @@ public static class CommandValidator
                     cmd.op = "eq";
                     return true;
                 }
-                // Numeric filter: column must be a known variable, operator valid, value a number.
+                // numeric filter ensures column must be a known variable, operator valid and value a number
                 string col = Aliases.ToVariable(cmd.column);
                 if (col == null) { error = "Unknown column: " + cmd.column; return false; }
                 cmd.column = col;
@@ -41,14 +41,14 @@ public static class CommandValidator
                 return true;
 
             case "remap_height":
-                // Variable must be a known variable (aliases allowed).
+                // variable must be a known variable which also allows aliases
                 string v = Aliases.ToVariable(cmd.variable);
                 if (v == null) { error = "Unknown variable: " + cmd.variable; return false; }
                 cmd.variable = v;
                 return true;
 
             case "highlight_outliers":
-                // Variable is optional; if given it must be valid.
+                // variable is optional but if given it must be valid
                 if (!string.IsNullOrEmpty(cmd.variable))
                 {
                     string ov = Aliases.ToVariable(cmd.variable);
@@ -58,7 +58,7 @@ public static class CommandValidator
                 return true;
 
             case "inspect":
-                // Country must exist in the dataset.
+                // country must exist in the dataset
                 string name = countryNames.FirstOrDefault(n =>
                     string.Equals(n, cmd.country, System.StringComparison.OrdinalIgnoreCase));
                 if (name == null) { error = "Unknown country: " + cmd.country; return false; }
@@ -67,7 +67,7 @@ public static class CommandValidator
 
             case "clarify":
             case "unsupported":
-                // These only carry a message for the user.
+                // these only carry a message for the user
                 if (string.IsNullOrWhiteSpace(cmd.message)) { error = "Missing message"; return false; }
                 return true;
 

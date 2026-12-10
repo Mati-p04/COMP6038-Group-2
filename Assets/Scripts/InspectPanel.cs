@@ -6,13 +6,13 @@ public class InspectPanel : MonoBehaviour
     public static InspectPanel Instance; // other scripts reach the panel through this
     [SerializeField] TMP_Text text;      // the TextMeshPro object inside the panel
 
-    // Awake runs while the panel is still active, so Instance is always set.
+    // awake runs while the panel is still active so instance is always set
     void Awake() { Instance = this; }
 
-    // Hidden at start; the panel only appears when a column is chosen.
+    // hidden at the start the panel only appears when a column is chosen
     void Start() { gameObject.SetActive(false); }
 
-    // Fills in the text, moves the card above the column, and shows it.
+    // this fills in the text and moves the card above the column and shows it
     public void Show(Country c, Vector3 columnTop)
     {
         text.text = $"<b>{c.name}</b> ({c.continent})\n" +
@@ -25,7 +25,7 @@ public class InspectPanel : MonoBehaviour
 
     public void Hide() { gameObject.SetActive(false); }
 
-    // Every frame, rotate so the text faces the user's camera.
+    // every frame it rotates so the text faces the users camera
     void LateUpdate()
     {
         Camera cam = Camera.main;

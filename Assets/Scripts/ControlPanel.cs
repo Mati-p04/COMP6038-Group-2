@@ -5,9 +5,9 @@ using UnityEngine.UI;
 public class ControlPanel : MonoBehaviour
 {
     [SerializeField] Button template;     // the hidden example button that is copied for each item
-    [SerializeField] Transform container; // the panel that holds the buttons (has the Grid Layout Group)
+    [SerializeField] Transform container; // the panel that holds the buttons
 
-    // Each row: the label on the button, then the phrase sent to the pipeline.
+    // for each row its the label on the button then the phrase sent to the pipeline.
     static readonly string[,] Items =
     {
         { "Europe",          "show only Europe" },
@@ -26,7 +26,7 @@ public class ControlPanel : MonoBehaviour
     {
         for (int i = 0; i < Items.GetLength(0); i++)
         {
-            // Copy into locals, so each button's click handler keeps its own values.
+            // copy into locals so each button's click handler keeps its own values
             string label = Items[i, 0];
             string phrase = Items[i, 1];
 

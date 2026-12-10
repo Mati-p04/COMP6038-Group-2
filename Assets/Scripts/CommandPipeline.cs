@@ -13,7 +13,7 @@ public class CommandPipeline : MonoBehaviour
 
     void Awake() { Instance = this; }
 
-    // Entry point for typed text, button presses and speech.
+    // starting point for typed text, button presses and speech
     public void Submit(string text)
     {
         if (string.IsNullOrWhiteSpace(text)) return;
@@ -21,11 +21,10 @@ public class CommandPipeline : MonoBehaviour
         LastTranscript = text;
         var names = loader.Countries.Select(c => c.name).ToList(); // valid country names
 
-        // 1. Interpret the sentence (keyword rules). Returns JSON text.
+        // interpret the sentence and returns JSON text
         string json = MockInterpreter.Interpret(text, names);
-        Debug.Log($"[rules] \"{text}\" -> {json}"); // logged for the accuracy evaluation
 
-        // 2. Parse and validate. Nothing unsafe reaches the scene.
+        // parse and validate so nothing unsafe reaches the scene
         ActionCommand cmd;
         string error;
         if (!TryParse(json, names, out cmd, out error))
@@ -35,7 +34,7 @@ public class CommandPipeline : MonoBehaviour
             return;
         }
 
-        // 3. Questions and refusals never touch the visualisation.
+        // questions and refusals never touch the visualisation
         if (cmd.action == "clarify")     { LastFeedback = "Question: " + cmd.message; return; }
         if (cmd.action == "unsupported") { LastFeedback = "Not supported: " + cmd.message; return; }
 
@@ -44,7 +43,7 @@ public class CommandPipeline : MonoBehaviour
         LastFeedback = $"\"{text}\"  →  {result}";
     }
 
-    // Parses JSON into an ActionCommand and validates it.
+    // parses JSON into an ActionCommand and validates it
     static bool TryParse(string json, List<string> names, out ActionCommand cmd, out string error)
     {
         cmd = null;
